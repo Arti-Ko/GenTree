@@ -1,0 +1,41 @@
+{
+  "name": "gen-tree",
+  "productName": "GenTree",
+  "description": "Локальный семейный архив с трёхмерной временной шкалой",
+  "private": true,
+  "version": "0.1.0",
+  "main": "build/main.cjs",
+  "scripts": {
+    "build": "vite build --base=./ && esbuild desktop/main.ts desktop/preload.ts desktop/service.ts desktop/layout-worker.ts --bundle --platform=node --target=node22 --external:electron --outdir=build --out-extension:.js=.cjs",
+    "start": "npm run build && electron .",
+    "check": "tsc --noEmit && vitest run --testTimeout 60000 --maxWorkers 2 && npm run build",
+    "smoke": "node tests/smoke.mjs",
+    "package:mac": "npm run build && node desktop/package.mjs",
+    "package:win": "npm run build && node desktop/windows.mjs",
+    "test:portable": "node tests/portable.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "ajv": "^8.21.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "uuid": "^11.1.1"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.4.4",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "electron": "^45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "typescript": "5.9",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}

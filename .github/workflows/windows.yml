@@ -1,0 +1,45 @@
+name: GenTree Windows x64
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install pinned dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Check TypeScript
+        run: npx --no-install tsc --noEmit
+      - name: Build Windows portable
+        run: npm run package:win
+      - name: Open the portable twice and check demo data
+        run: npm run test:portable
+      - name: Test family layout, validation, indexing and recovery
+        run: npx --no-install vitest run --maxWorkers 2 --testTimeout 120000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GenTree-Windows-x64
+          path: |
+            release/windows/GenTree-Windows-x64.exe
+            release/windows/GenTree-Windows-x64.exe.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Windows-preview
+          path: test-results/*.png
+          if-no-files-found: ignore
+          retention-days: 7
