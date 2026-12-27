@@ -1,0 +1,57 @@
+name: Publish verified Windows build
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful main-branch Windows workflow run ID
+        type: string
+        required: true
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - name: Verify run, checksums and release source
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          run=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID")
+          jq -e '.path == ".github/workflows/windows.yml" and .conclusion == "success" and .head_branch == "main" and .event == "push" and .head_repository.full_name == env.GH_REPO' <<< "$run"
+          commit=$(jq -r '.head_sha' <<< "$run")
+          version=$(gh api "repos/$GH_REPO/contents/package.json?ref=$commit" --jq .content | base64 --decode | jq -r .version)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh run download "$RUN_ID" --name GenTree-Windows-x64 --dir package
+          cd package
+          exe=GenTree-Windows-x64.exe
+          digest=$(sha256sum "$exe")
+          test "$digest" = "$(cat "$exe.sha256")"
+          echo "$digest"
+          echo "SOURCE_SHA=$commit" >> "$GITHUB_ENV"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Publish portable executable and SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'NOTES'
+          ## Windows 10 и 11 x64
+
+          Скачайте **GenTree-Windows-x64.exe** из раздела Assets и откройте двойным щелчком. При первом запуске дождитесь создания семейного архива. Установка и подключение к интернету не требуются.
+
+          **Ближняя семья → Всё древо** покажет 133 человека из семи поколений Ветровых. В разделе **Лес** доступны четыре семьи, всего 154 человека и 250 связей.
+
+          Левая кнопка мыши вращает камеру, правая сдвигает сцену, колёсико меняет масштаб. Удерживайте Shift при перетаскивании для крена. Ctrl + K открывает поиск.
+
+          Данные вымышлены. Изменения сохраняются в `%APPDATA%\GenTree\FamilyArchive`. Если архив уже существует, приложение откроет его.
+
+          У программы нет подписи издателя. Windows может показать предупреждение. Контрольная сумма доступна в файле .sha256.
+          NOTES
+          gh release create "v$VERSION" --target "$SOURCE_SHA" --title "GenTree $VERSION · Windows x64" --notes-file notes.md --latest package/GenTree-Windows-x64.exe package/GenTree-Windows-x64.exe.sha256

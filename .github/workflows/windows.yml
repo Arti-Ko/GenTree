@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths-ignore: [.github/workflows/publish.yml]
 permissions:
   contents: read
 jobs:
