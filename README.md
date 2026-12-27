@@ -4,11 +4,11 @@
 
 ## Запуск на Windows 10 и 11, x64
 
-1. Скачайте **[GenTree-Windows-x64.exe](https://github.com/Arti-Ko/GenTree/releases/latest/download/GenTree-Windows-x64.exe)** из [последнего выпуска](https://github.com/Arti-Ko/GenTree/releases/latest). Для приватного репозитория нужен вход в GitHub с доступом к нему.
+1. Скачайте **[GenTree-Windows-x64.exe](https://github.com/Arti-Ko/GenTree/releases/download/0.1/GenTree-Windows-x64.exe?download=1)** из [выпуска для Windows](https://github.com/Arti-Ko/GenTree/releases/tag/0.1). Файл весит 111 МиБ.
 2. Откройте файл двойным щелчком. Устанавливать Node.js, загружать проект или отдельно импортировать данные не нужно. На первом запуске дождитесь создания архива. Дальше приложение работает без интернета.
 3. Выберите «Ближняя семья» → «Всё древо», чтобы увидеть 133 человека сразу. В разделе «Лес» доступны все четыре семьи.
 
-Подписи издателя у этой тестовой сборки нет. Windows может показать предупреждение. Сверить файл можно командой PowerShell `Get-FileHash .\GenTree-Windows-x64.exe -Algorithm SHA256`. Контрольная сумма находится рядом с выпуском в файле `.sha256`.
+Подписи издателя у этой тестовой сборки нет. Windows может показать предупреждение. Сверить файл можно командой PowerShell `Get-FileHash .\GenTree-Windows-x64.exe -Algorithm SHA256`. [Контрольная сумма SHA-256](https://github.com/Arti-Ko/GenTree/releases/download/0.1/GenTree-Windows-x64.exe.sha256) опубликована рядом с EXE.
 
 ## Пример архива
 
