@@ -50,7 +50,8 @@ async function checkLaunch(run) {
       .pages()
       .find((p) => p.url().startsWith('file:'))
     assert(page)
-    page.on('pageerror', (e) => process.stderr.write(String(e) + '\n'))
+    const errors = []
+    page.on('pageerror', (e) => errors.push(String(e)))
     await page.locator('.node.chosen').waitFor({ timeout: 90000 })
     const state = await page.evaluate(() => window.archive.open())
     assert.equal(state.index, 'SQLite')
@@ -81,6 +82,7 @@ async function checkLaunch(run) {
     await page.getByRole('button', { name: 'К центральному человеку' }).click()
     await page.waitForTimeout(700)
     await page.screenshot({ path: 'test-results/windows-' + run + '.png' })
+    assert.deepEqual(errors, [])
     process.stdout.write(
       'Portable launch ' +
         run +

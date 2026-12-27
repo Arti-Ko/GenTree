@@ -30,7 +30,8 @@ try {
       electronVersion,
       directories: { app: stage, output: out, buildResources: 'assets' },
       asar: false,
-      npmRebuild: false,
+      // Vite and esbuild already include the libraries. Skip copying the project node_modules.
+      beforeBuild: async () => false,
       files: ['build/*.cjs', 'dist/**/*', 'package.json'],
       win: { icon: resolve('assets/windows.png'), signAndEditExecutable: process.platform === 'win32' },
       portable: { artifactName: file, requestExecutionLevel: 'user', unpackDirName: false },
